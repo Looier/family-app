@@ -1,5 +1,5 @@
 import * as S from '../store';
-import { esc, val, PCOL } from '../util';
+import { esc, val, PCOL, pageHead } from '../util';
 import { members } from './members';
 import { avatar } from '../icons';
 import type { Module } from './types';
@@ -47,7 +47,7 @@ function form() {
 }
 function view() {
   const people = members();
-  let h = `<h2>Wishlists</h2><p class="muted">Gifts marked as bought stay hidden on that person’s phone, so the surprise isn’t spoilt.</p>`;
+  let h = `${pageHead('Wishlists')}<p class="muted">Gifts marked as bought stay hidden on that person’s phone, so the surprise isn’t spoilt.</p>`;
   let any = false;
   for (const p of people) {
     const items = all().filter(w => w.who === p.name && visible(w));
@@ -81,7 +81,7 @@ function view() {
     }
   }
   h += `<p class="addline"><button type="button" class="tog" data-wnew>＋ Add a wish</button></p>`;
-  if (!any) h += `<div class="emptyart"><span>🎁</span><b>No wishes yet</b><small>Add one here or with Quick add.</small></div>`;
+  if (!any) h += `<div class="emptyart"><b>No wishes yet</b><small>Add one below.</small></div>`;
   return h;
 }
 export const wishes: Module = {

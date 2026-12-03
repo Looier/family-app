@@ -1,5 +1,5 @@
 import * as S from '../store';
-import { esc, fmt, todayStr, addDays, mondayOf, val, uid } from '../util';
+import { esc, fmt, todayStr, addDays, mondayOf, val, uid, pageHead } from '../util';
 import { avatar } from '../icons';
 import { mealFor, mealLabel } from './meals';
 import type { Meal, Recipe } from './meals';
@@ -66,7 +66,7 @@ function schoolLine(d: string, p?: DayPlan) {
 function weekView() {
   const w = getWeek(mon());
   const hasMeta = !!(w?.notes || w?.goals);
-  let h = `<div class="pager"><button data-pw="-1" aria-label="Previous week">‹</button><b>Week of ${fmt(mon(), { day: 'numeric', month: 'short' })}</b><button data-pw="1" aria-label="Next week">›</button></div>
+  let h = `${pageHead('Plan')}<div class="pager"><button data-pw="-1" aria-label="Previous week">‹</button><b>Week of ${fmt(mon(), { day: 'numeric', month: 'short' })}</b><button data-pw="1" aria-label="Next week">›</button></div>
   <details class="weekfold card"${hasMeta ? ' open' : ''}>
     <summary><b>This week</b><small>${hasMeta ? 'Notes & goals' : 'Add notes or goals'}</small></summary>
     <label>Notes<textarea data-wfield="notes" rows="2" placeholder="Anything the two of you want to remember…">${esc(w?.notes)}</textarea></label>

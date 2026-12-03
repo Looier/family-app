@@ -21,12 +21,14 @@ import { weekly, setPlanDate, onBlurField } from './mods/weekly';
 import { ensureMembers, healthChips, memberByName, members, kids, adults, appUsers, settingsView, settingsClick } from './mods/members';
 import { ensureStarterRecipes } from './mods/seeds';
 import { shortErr, stripUndefined, shortDay, addDays } from './util';
+import { bootTheme } from './theme';
 type Mod = 'home' | 'health' | 'calendar' | 'meals' | 'todos' | 'shopping' | 'plan' | 'settings' | 'notes' | 'wishes';
 const MODS: Record<string, Module> = { calendar, meals, todos, shopping, plan: weekly, notes, wishes };
 let mod: Mod = 'home';
 let moreOpen = false, healthMore = false, pendingPainPart = '';
 const MORE_MODS: Mod[] = ['health', 'meals', 'todos', 'notes', 'wishes', 'settings'];
 
+bootTheme();
 const $app = document.getElementById('app')!;
 const todayStr = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -191,14 +193,14 @@ function moreSheet() {
     ['wishes', 'Wishlists', 'Gift ideas, kept as a surprise'],
     ['settings', 'Settings', 'This phone, family members, sync'],
   ];
-  return `<div class="moreback" data-closemore></div>
+  return `<button type="button" class="moreback" data-closemore aria-label="Close"></button>
   <div class="moresheet" role="dialog" aria-label="More">
-    <header><h2>More</h2><button class="gear" data-closemore aria-label="Close">✕</button></header>
+    <header><h2>More</h2><button type="button" class="gear" data-closemore aria-label="Close">${icon('x')}</button></header>
     <div class="moregrid">${items.map(([m, l, s]) => `<button class="morecell ${mod === m ? 'on' : ''}" data-mod="${m}"><span class="tic tile-${m}">${icon(m)}</span><b>${l}</b><small>${s}</small></button>`).join('')}</div>
   </div>`;
 }
 function fab(body: string) {
-  if (moreOpen || qaOpen() || /class="sheet"/.test(body) || (mod === 'health' && st.tab === 'entry') || mod === 'shopping' || mod === 'todos') return '';
+  if (moreOpen || qaOpen() || /class="sheet"/.test(body) || /class="mealbar"/.test(body) || (mod === 'health' && st.tab === 'entry') || mod === 'shopping' || mod === 'todos') return '';
   return `<button class="fab" data-qaopen aria-label="Quick add">${icon('plus')}</button>`;
 }
 function childPick() { return healthChips(st.child); }
@@ -511,6 +513,7 @@ $app.addEventListener('click', async ev => {
 });
 
 (async () => {
+  bootTheme();
   await S.loadAll(); await ensureMembers(); await ensureLists(); await ensureShopCats(); await ensureRecipeCats(); await ensureTodoLists();
   if (import.meta.env.DEV && location.hash.includes('demo') && !(await db.allEntries()).length) await (await import('./demo')).seed(db.putEntry, todayStr());
   await ensureMembers(); // pick up any people mentioned in just-seeded health entries

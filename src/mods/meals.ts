@@ -1,5 +1,5 @@
 import * as S from '../store';
-import { esc, fmt, todayStr, addDays, mondayOf, val } from '../util';
+import { esc, fmt, todayStr, addDays, mondayOf, val, pageHead } from '../util';
 import { ownerMini, asOwner } from './members';
 import { avatar, icon } from '../icons';
 import { PCOL } from '../util';
@@ -33,7 +33,7 @@ async function toShop(items: Ing[]) {
 }
 function week() {
   const mon = addDays(mondayOf(todayStr()), wOff * 7);
-  let h = `<div class="pager"><button data-mw="-1">‹</button><b>Week of ${fmt(mon, { day: 'numeric', month: 'short' })}</b><button data-mw="1">›</button></div>
+  let h = `${pageHead('Meals')}<div class="pager"><button data-mw="-1">‹</button><b>Week of ${fmt(mon, { day: 'numeric', month: 'short' })}</b><button data-mw="1">›</button></div>
   <label class="chk"><input type="checkbox" data-lunch ${showLunch ? 'checked' : ''}> Plan lunches too</label>`;
   for (let i = 0; i < 7; i++) {
     const d = addDays(mon, i);
@@ -59,7 +59,7 @@ function catSelect(cur?: string) {
 }
 
 function bookBar() {
-  return `<div class="mealbar">
+  return `${pageHead('Recipes')}<div class="mealbar">
     <form class="quick mealq" data-form="mealadd" data-testid="meal-add">
       <input name="title" placeholder="Add a meal…" autocomplete="off" enterkeyhint="done" aria-label="Add a meal">
       ${catSelect()}
@@ -102,7 +102,7 @@ function book() {
   }
   const loose = recipes().filter(r => !rTags(r).length);
   if (loose.length) { any = true; h += `<h3 class="rcat">Uncategorised</h3><div class="rgrid">${loose.map(rcard).join('')}</div>`; }
-  return h + (any ? '' : '<p class="empty">No meals yet – add one above</p>');
+  return h + (any ? '' : '<p class="empty">No meals yet — add one above</p>');
 }
 function detail() {
   const r = S.get<Recipe>('recipes', view!); if (!r) { view = null; return book(); }

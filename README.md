@@ -30,6 +30,13 @@ Sample data for local testing (dev server only): open `…/#demo` on a fresh bro
 Local-first IndexedDB; optional Firebase Firestore sync (`src/sync-firebase.ts`) behind a `SyncAdapter` interface (`src/sync.ts`) so Supabase/self-hosted can replace it. No analytics, no trackers, no third-party scripts.
 
 
+## v0.3.0 (family-v3.0.0) – A calmer look
+
+- **A real visual refresh**, not a few tweaks. Shared design tokens set colour, type (13 / 16 / 22), an 8px spacing grid, radius and light elevation. The default is a warm dark or light look that follows the phone; Settings has a System / Light / Dark toggle.
+- **Home is glanceable.** Greeting and date, then at most a handful of compact cards: today (supper, the school run, events), a slim row per child, your top to-dos, shopping counts, and what’s coming in the next three days. Empty cards stay out of the way. Quick add is the one ＋ button.
+- **The same system on every screen.** Consistent titles, calmer lists, one primary action, secondary actions in sheets (with a handle). Mixed emoji in the chrome are replaced with a local SVG icon set; emoji stay only as category labels and mood faces.
+- **Nothing about the data changes.** Sync, the back button, selected-child health logging, wake-up and pain pickers, “Add a meal”, and the Shop add bar all work as before.
+
 ## v2.3.5 (family-v2.3.5 / 0.2.8) – Add a meal, clearly
 
 - **Meals & recipes has an obvious “Add a meal” row** at the top of the recipe book: type a name, pick a category (Everyday is the default), tap ＋. A name alone is enough; ingredients and steps can be added later by opening the meal. The old empty-state hint to “tap ＋” was misleading — the floating button opened Quick add, which had no Meal option, and the only labelled add on the screen was “＋ New category”.

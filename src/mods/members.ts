@@ -1,7 +1,8 @@
 import * as S from '../store';
 import * as db from '../db';
-import { esc, PCOL } from '../util';
-import { avatar } from '../icons';
+import { esc, PCOL, pageHead } from '../util';
+import { avatar, icon } from '../icons';
+import { getTheme, setTheme, type Theme } from '../theme';
 import type { HealthEntry } from '../types';
 
 export interface Member { id: string; name: string; kind: 'adult' | 'kid'; color: string; order: number }
@@ -106,10 +107,14 @@ export function ownerMini(who?: string) {
 
 export function settingsView(syncHtml: string, me: string) {
   const list = members();
-  return `<h2>Settings</h2>
+  return `${pageHead('Settings')}
   <div class="card"><h3>Who am I on this phone?</h3>
     <p class="muted">This is your phone — only Thinus and Juazel sign in and use the app. The children are not app users; they appear on the family list so you can log their health and plan the week. Stored only on this device. Used for “Mine” on to-dos, and so a bought gift stays hidden on this phone.</p>
     <div class="mephone">${appUsers().map(p => `<button class="chip mechip ${me === p.name ? 'sel' : ''}" data-me="${esc(p.name)}">${avatar(p.name)}${esc(p.name)}</button>`).join('')}</div>
+  </div>
+  <div class="card"><h3>Appearance</h3>
+    <p class="muted">Follows this phone’s setting unless you pick Light or Dark.</p>
+    <div class="seg" role="radiogroup" aria-label="Appearance">${(['system','light','dark'] as Theme[]).map(k => `<button type="button" role="radio" aria-checked="${getTheme()===k}" class="${getTheme()===k ? 'sel' : ''}" data-theme="${k}">${icon(k==='system'?'monitor':k==='light'?'sun':'moon')} ${k==='system'?'System':k==='light'?'Light':'Dark'}</button>`).join('')}</div>
   </div>
   <div class="card"><h3>Family members</h3>
     <p class="muted">Health tracking, the calendar and the weekly plan use this list. Phoebe and Jocelyn are children you log health for — they don’t have their own sign-in. You can add children or adults, or rename someone. Removing a person hides them from the switcher but keeps their old health entries.</p>
@@ -136,5 +141,6 @@ export async function settingsClick(b: HTMLElement) {
     return true;
   }
   if (d.delmem) { await removeMember(d.delmem); return true; }
+  if (d.theme === 'system' || d.theme === 'light' || d.theme === 'dark') { setTheme(d.theme); return true; }
   return false;
 }

@@ -1,5 +1,5 @@
 import * as S from '../store';
-import { esc, val } from '../util';
+import { esc, val, pageHead } from '../util';
 import { CAT_ICON, icon } from '../icons';
 import { ownerRadios, asOwner, ownerMini } from './members';
 import type { Module } from './types';
@@ -132,7 +132,7 @@ const row = (i: ShopItem, gid?: string) => `<div class="item ${i.done ? 'done' :
 function toolsSheet(vis: ShopCat[], filt: string) {
   return `<button type="button" class="moreback" data-shopmenu aria-label="Close"></button>
   <div class="sheet tools-sheet" role="dialog" aria-label="List options">
-    <header class="sheethead"><h2>List options</h2><button type="button" class="gear" data-shopmenu aria-label="Close">✕</button></header>
+    <header class="sheethead"><h2>List options</h2><button type="button" class="gear" data-shopmenu aria-label="Close">${icon('x')}</button></header>
     <h3>Sort</h3>
     <div class="chips">${(['name', 'added', 'manual'] as const).map(k =>
       `<button type="button" class="chip ${sortBy === k ? 'sel' : ''}" data-ssort="${k}">${k === 'name' ? 'Name' : k === 'added' ? 'Date added' : 'Yours'}</button>`).join('')}</div>
@@ -150,7 +150,7 @@ function catPickSheet() {
   const lg = lastGroup;
   return `<button type="button" class="moreback" data-togglepick aria-label="Close"></button>
   <div class="sheet tools-sheet catpick" role="dialog" aria-label="Choose category">
-    <header class="sheethead"><h2>Add to</h2><button type="button" class="gear" data-togglepick aria-label="Close">✕</button></header>
+    <header class="sheethead"><h2>Add to</h2><button type="button" class="gear" data-togglepick aria-label="Close">${icon('x')}</button></header>
     <div class="catlist">${cats().map(c =>
       `<button type="button" class="catrow ${c.id === lg ? 'sel' : ''}" data-setlast="${c.id}"><span class="cemoji">${c.icon}</span><span>${esc(c.name)}</span>${c.id === lg ? ' ✓' : ''}</button>`).join('')}</div>
     <button type="button" class="tog" data-addcat>＋ New category</button>
@@ -164,7 +164,7 @@ function view() {
   const names = [...new Set(S.listAll<ShopItem>('shopItems').map(i => i.name))].sort();
   const lg = catById(lastGroup) || vis[0] || DEFAULT_CATS[0];
   const filterCat = filt !== 'all' ? catById(filt) : null;
-  let h = `<div class="shopbar">
+  let h = `${pageHead('Shop')}<div class="shopbar">
     <button type="button" class="gpick compact" data-togglepick aria-label="Category: ${esc(lg.name)}">${lg.icon}${icon('chev', 'tiny')}</button>
     <form class="quick shopq" data-form="shopadd" data-testid="shop-add">
       <input name="name" list="shopnames" placeholder="Add an item…" autocomplete="off" enterkeyhint="done">

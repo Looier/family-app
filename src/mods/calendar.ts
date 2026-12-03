@@ -1,5 +1,5 @@
 import * as S from '../store';
-import { esc, fmt, todayStr, addDays, iso, PCOL, val, checked, radios } from '../util';
+import { esc, fmt, todayStr, addDays, iso, PCOL, val, checked, radios, pageHead } from '../util';
 import { avatar } from '../icons';
 import { whoOptions } from './members';
 import { planEventsOn } from './weekly';
@@ -25,7 +25,7 @@ export const evRow = (e: Ev) => {
 function month() {
   const t = new Date(todayStr() + 'T12:00'); const first = new Date(t.getFullYear(), t.getMonth() + mOff, 1, 12);
   const n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(); const lead = (first.getDay() + 6) % 7;
-  let g = `<div class="pager"><button data-cm="-1">‹</button><b>${first.toLocaleDateString('en-ZA', { month: 'long', year: 'numeric' })}</b><button data-cm="1">›</button></div>
+  let g = `${pageHead('Calendar')}<div class="pager"><button data-cm="-1">‹</button><b>${first.toLocaleDateString('en-ZA', { month: 'long', year: 'numeric' })}</b><button data-cm="1">›</button></div>
   <div class="card"><div class="cal">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(x => `<b>${x}</b>`).join('')}${'<span></span>'.repeat(lead)}`;
   for (let i = 1; i <= n; i++) {
     const d = iso(new Date(first.getFullYear(), first.getMonth(), i, 12)); const es = allOn(d);
@@ -33,11 +33,11 @@ function month() {
   }
   g += `</div><div class="legend wrap">${whoOptions().map(p => `<span><i style="background:${PCOL[p] ?? '#888'}"></i>${esc(p)}</span>`).join('')}</div></div>`;
   const es = allOn(selDay);
-  return g + `<h2>${selDay === todayStr() ? 'Today · ' : ''}${fmt(selDay, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>${es.map(evRow).join('') || '<p class="empty">Nothing planned</p>'}`;
+  return g + `<h2>${selDay === todayStr() ? 'Today · ' : ''}${fmt(selDay, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>${es.map(evRow).join('') || '<p class="empty">Nothing on this day</p>'}`;
 }
 function agenda() {
   let h = ''; for (let i = 0; i < 60; i++) { const d = addDays(todayStr(), i); const es = allOn(d); if (es.length) h += `<h3 class="${i === 0 ? 'todayh' : ''}">${i === 0 ? 'Today · ' : i === 1 ? 'Tomorrow · ' : ''}${fmt(d, { weekday: 'short', day: 'numeric', month: 'short' })}</h3>${es.map(evRow).join('')}`; }
-  return `<h2>Next 60 days</h2>${h || '<p class="empty">No upcoming events</p>'}<p class="empty small">Google / Outlook calendar sync: planned for later.</p>`;
+  return `${pageHead('Calendar')}<h2>Next 60 days</h2>${h || '<p class="empty">Nothing coming up</p>'}<p class="empty small">Google / Outlook calendar sync: planned for later.</p>`;
 }
 function form() {
   const e = edit!;

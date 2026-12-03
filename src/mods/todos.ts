@@ -1,5 +1,5 @@
 import * as S from '../store';
-import { esc, fmt, todayStr, addDays, val, radios } from '../util';
+import { esc, fmt, todayStr, addDays, val, radios, pageHead } from '../util';
 import { avatar } from '../icons';
 import { ownerRadios, asOwner, isAssignedTo, ownerMini, OWNERS } from './members';
 import type { Module } from './types';
@@ -29,9 +29,9 @@ function view() {
   if (filter === 'other') ts = ts.filter(t => isAssignedTo(t.who, otherAdult()));
   if (filter === 'overdue') ts = ts.filter(t => !t.done && t.due && t.due < todayStr());
   const open = ts.filter(t => !t.done).sort((a, b) => (a.due || '9').localeCompare(b.due || '9')), done = ts.filter(t => t.done).sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0)).slice(0, 15);
-  return `${filter !== 'overdue' ? `<div class="chips scrollx"><button class="chip ${!curList ? 'sel' : ''}" data-tl="">All lists</button>${tlists().map(l => `<button class="chip ${l.id === curList ? 'sel' : ''}" data-tl="${l.id}">${esc(l.name)} <small>${all.filter(t => t.listId === l.id && !t.done).length}</small></button>`).join('')}<button class="chip add" data-newtl>＋ List</button></div>` : '<h2>Overdue</h2>'}
+  return `${pageHead(filter === 'overdue' ? 'Overdue' : 'To-dos')}${filter !== 'overdue' ? `<div class="chips scrollx"><button class="chip ${!curList ? 'sel' : ''}" data-tl="">All lists</button>${tlists().map(l => `<button class="chip ${l.id === curList ? 'sel' : ''}" data-tl="${l.id}">${esc(l.name)} <small>${all.filter(t => t.listId === l.id && !t.done).length}</small></button>`).join('')}<button class="chip add" data-newtl>＋ List</button></div>` : ''}
   <form class="quick" data-form="todoadd"><input name="title" placeholder="Quick add to-do…" autocomplete="off" enterkeyhint="done"><button class="addbtn" aria-label="Add">＋</button></form>
-  ${open.map(todoRow).join('') || '<div class="emptyart"><span>🎉</span><b>Nothing to do</b><small>Enjoy the free time!</small></div>'}
+  ${open.map(todoRow).join('') || '<div class="emptyart"><b>Nothing to do</b><small>Enjoy the free time.</small></div>'}
   ${done.length ? `<h3 class="cat">Done</h3>${done.map(todoRow).join('')}` : ''}
   ${curList && filter !== 'overdue' ? '<div class="toggles"><button class="tog" data-rentl>Rename list</button><button class="tog danger" data-deltl>Delete list</button></div>' : ''}`;
 }

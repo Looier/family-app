@@ -1,5 +1,5 @@
 import * as S from '../store';
-import { esc, val } from '../util';
+import { esc, val, pageHead } from '../util';
 import type { Module } from './types';
 export interface Note { id: string; title: string; text: string; pinned?: boolean }
 let edit: Partial<Note> | null = null;
@@ -7,11 +7,12 @@ const list = () => S.list<Note>('notes').sort((a, b) => (b.pinned ? 1 : 0) - (a.
 const r = () => S.bus.rerender();
 function view() {
   const ns = list();
-  return `<h2>Notes</h2>
+  return `${pageHead('Notes')}
   ${ns.map(n => `<button class="card quiet notecard ${n.pinned ? 'pin' : ''}" data-nedit="${n.id}">
     <div class="ehead"><b>${esc(n.title) || 'Untitled'}</b>${n.pinned ? '<small>Pinned</small>' : ''}</div>
     <p class="muted">${esc((n.text || '').slice(0, 140))}${(n.text || '').length > 140 ? '…' : ''}</p>
-  </button>`).join('') || '<div class="emptyart"><span>📝</span><b>No notes yet</b><small>Use Quick add or the ＋ button.</small></div>'}`;
+  </button>`).join('') || '<div class="emptyart"><b>No notes yet</b><small>Add one below.</small></div>'}
+  <p class="addline"><button type="button" class="tog" data-nnew>＋ Add a note</button></p>`;
 }
 function form() {
   const n = edit!;
@@ -32,6 +33,7 @@ export const notes: Module = {
   render: () => edit ? form() : view(),
   click: async b => {
     const d = b.dataset;
+    if ('nnew' in d) { edit = { title: '', text: '', pinned: false }; r(); return true; }
     if (d.nedit) { edit = { ...S.get<Note>('notes', d.nedit)! }; r(); return true; }
     if (d.ndel) { await S.remove('notes', d.ndel); edit = null; r(); return true; }
     if ('cancel' in d) { edit = null; r(); return true; }
